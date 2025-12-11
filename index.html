@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Круги Забвения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+        
+        body {
+            background: #0a0815;
+            color: #d8d0b0;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #0f0c1f;
+            border-left: 1px solid #2a243d;
+            border-right: 1px solid #2a243d;
+            padding: 0;
+        }
+        
+        header {
+            padding: 25px 30px 20px;
+            border-bottom: 1px solid #2a243d;
+            background: rgba(20, 15, 40, 0.9);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            color: #c9b074;
+            margin: 0 0 8px 0;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #988fa8;
+            font-size: 1rem;
+            text-align: center;
+            font-style: italic;
+            margin: 0;
+        }
+        
+        .content-wrapper {
+            display: flex;
+            min-height: calc(100vh - 130px);
+        }
+        
+        .history-sidebar {
+            width: 280px;
+            border-right: 1px solid #2a243d;
+            background: rgba(15, 10, 35, 0.9);
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .history-title {
+            color: #b8a464;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #3a344d;
+        }
+        
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .history-item {
+            padding: 14px;
+            background: rgba(30, 25, 55, 0.5);
+            border-radius: 6px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .history-item:hover {
+            border-left-color: #5d4a7a;
+            background: rgba(40, 35, 65, 0.6);
+        }
+        
+        .history-item.active {
+            border-left-color: #c9b074;
+            background: rgba(50, 45, 75, 0.7);
+        }
+        
+        .history-preview {
+            color: #b0a4c0;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .story-main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .story-day {
+            margin-bottom: 30px;
+        }
+        
+        .day-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #3a344d;
+        }
+        
+        .day-title {
+            font-size: 1.4rem;
+            color: #c9b074;
+            margin-bottom: 5px;
+        }
+        
+        .day-number {
+            color: #988fa8;
+            font-size: 1rem;
+        }
+        
+        .story-content {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        
+        .dialogue {
+            margin: 20px 0;
+            padding: 18px;
+            background: rgba(40, 35, 70, 0.4);
+            border-radius: 6px;
+            border-left: 3px solid #6d5a8a;
+        }
+        
+        .speaker {
+            color: #b8a454;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+        
+        .dialogue-text {
+            font-style: italic;
+            line-height: 1.7;
+        }
+        
+        .choices {
+            margin-top: 30px;
+        }
+        
+        .choice {
+            background: rgba(35, 30, 60, 0.6);
+            padding: 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #4a3e6a;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+        
+        .choice:hover {
+            border-color: #7a6a9a;
+            background: rgba(45, 40, 70, 0.7);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .controls {
+            padding: 25px 30px;
+            border-top: 1px solid #2a243d;
+            background: rgba(20, 15, 40, 0.9);
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        button {
+            background: #4a3e6a;
+            color: #e6e0c0;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            min-width: 180px;
+        }
+        
+        button:hover {
+            background: #5d4a7a;
+            transform: translateY(-2px);
+        }
+        
+        .ending-screen {
+            padding: 40px 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .ending-title {
+            font-size: 2rem;
+            color: #c9b074;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .ending-text {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .stats {
+            background: rgba(25, 20, 50, 0.6);
+            padding: 30px;
+            border-radius: 8px;
+            margin: 40px auto;
+            border: 1px solid #4a3e6a;
+        }
+        
+        .stats-title {
+            color: #c9b074;
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(100, 100, 150, 0.2);
+        }
+        
+        .stat-name {
+            color: #b0a4c0;
+            flex: 1;
+        }
+        
+        .stat-value {
+            color: #c9b074;
+            font-weight: bold;
+            width: 60px;
+            text-align: right;
+        }
+        
+        .progress-bar {
+            flex: 2;
+            height: 8px;
+            background: rgba(100, 100, 150, 0.2);
+            border-radius: 4px;
+            margin-left: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #7a6a9a;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        
+        .main-direction {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #4a3e6a;
+            color: #c9b074;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .empty-history {
+            text-align: center;
+            color: #777;
+            font-style: italic;
+            padding: 30px 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            
+            .history-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #2a243d;
+                max-height: 300px;
+            }
+            
+            .story-main {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .app-container {
+                border: none;
+            }
+            
+            header, .controls {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .choice {
+                padding: 18px;
+            }
+            
+            button {
+                min-width: 100%;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .stat-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .progress-bar {
+                width: 100%;
+                margin-left: 0;
+                margin-top: 8px;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Круги Забвения</h1>
+            <p class="subtitle">История, которая запоминает ваш путь</p>
+        </header>
+        
+        <div class="content-wrapper">
+            <div class="history-sidebar">
+                <div class="history-title">Ваша история</div>
+                <div class="history-list" id="historyList"></div>
+            </div>
+            
+            <div class="story-main" id="storyMain">
+                <!-- Содержимое будет здесь -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button onclick="newStory()">Начать заново</button>
+            <button onclick="demoStory()">Быстрая демо</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        let story = {
+            currentDay: 1,
+            choices: {},
+            tones: { romance: 0, mystery: 0, philosophy: 0, adventure: 0 },
+            storyComplete: false
+        };
+        
+        const saved = localStorage.getItem('circlesStory');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                story = parsed;
+            } catch (e) {
+                console.log("Ошибка загрузки сохранения");
+            }
+        }
+        
+        // ========== ИСПРАВЛЕННАЯ ИСТОРИЯ ==========
+        const days = {
+            1: {
+                title: "Встреча в темноте",
+                setup: "Альдер искал забвение. Лираэль — понимание. Их пути пересеклись у врат древнего эльфийского храма Круги Забвения. Каменные двери захлопнулись, едва они вошли.",
+                variants: [
+                    {
+                        text: "«Это ловушка», — прошептал Альдер. Лираэль кивнула. «Или начало чего-то нового», — сказала она, осматривая зал.",
+                        tone: "mystery",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "Или начало чего-то нового."
+                        }
+                    },
+                    {
+                        text: "Альдер заметил, как дрожат её руки. «Вы ранены?» — спросил он. «Просто холодно», — ответила она, но в её глазах была не только дрожь от холода.",
+                        tone: "romance",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "Просто холодно."
+                        }
+                    },
+                    {
+                        text: "«Зачем вы вошли?» — спросил Альдер. «Искала ответы», — сказала Лираэль. «А вы?» — «Бежал от вопросов», — честно ответил он.",
+                        tone: "philosophy",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Бежал от вопросов."
+                        }
+                    },
+                    {
+                        text: "Альдер достал меч. «Будем искать выход». Лираэль подняла посох. «Ваш клинок против древней магии? Но почему бы не попробовать».",
+                        tone: "adventure",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "Ваш клинок против древней магии? Но почему бы не попробовать."
+                        }
+                    }
+                ]
+            },
+            
+            2: {
+                title: "Первый тест",
+                setup: "К утру зал преобразился. В центре появилась каменная плита с древними символами. Стены прошептали: «Что важнее — осторожность или действие?»",
+                variants: [
+                    {
+                        text: "«Осторожность сохраняет жизнь», — сказал Альдер, изучая символы. «Но действие меняет её», — возразила Лираэль, уже рисуя в воздухе разведывательные чары.",
+                        tone: "mystery",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "Но действие меняет её."
+                        }
+                    },
+                    {
+                        text: "«Я бы выбрал осторожность, если бы был один», — признался Альдер. «А теперь?» — спросила Лираэль. «Теперь есть, с кем действовать», — ответил он.",
+                        tone: "romance",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Теперь есть, с кем действовать."
+                        }
+                    },
+                    {
+                        text: "«Неверный вопрос», — сказала Лираэль. «Важно не что важнее, а когда что уместно». Альдер кивнул. «Тогда сейчас уместно действовать, но осторожно».",
+                        tone: "philosophy",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "Важно не что важнее, а когда что уместно."
+                        }
+                    },
+                    {
+                        text: "Альдер положил руку на плиту. «Действие». Лираэль сделала то же самое. «Но умное». Плита засветилась, и часть стены отъехала.",
+                        tone: "adventure",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Действие."
+                        }
+                    }
+                ]
+            },
+            
+            3: {
+                title: "Зал откровений",
+                setup: "Новый зал был полон зеркал, но вместо отражений они показывали сцены из их прошлого. «Поделись тем, о чём молчал», — шептали стены.",
+                variants: [
+                    {
+                        text: "«Я мог спасти их, но замешкался», — выдохнул Альдер. Зеркало показало ему не героя, а человека. «Я могла править, но испугалась», — призналась Лираэль. Её отражение сняло корону.",
+                        tone: "mystery",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Я мог спасти их, но замешкался."
+                        }
+                    },
+                    {
+                        text: "«Я давно не говорил по-настоящему ни с кем», — сказал Альдер. «Я тоже», — ответила Лираэль. В зеркалах они увидели не говорящих, а слушающих друг друга.",
+                        tone: "romance",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Я давно не говорил по-настоящему ни с кем."
+                        }
+                    },
+                    {
+                        text: "«Я не знаю, прав ли был в том выборе», — сказал Альдер. «А я — боюсь ли сделать следующий», — добавила Лираэль. Зеркала затуманились, оставляя пространство для новых решений.",
+                        tone: "philosophy",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "А я — боюсь ли сделать следующий."
+                        }
+                    },
+                    {
+                        text: "«Моя самая большая ошибка — бездействие», — твёрдо сказал Альдер. «Моя — бегство», — ответила Лираэль. Зеркала разбились, открывая проход дальше.",
+                        tone: "adventure",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Моя самая большая ошибка — бездействие."
+                        }
+                    }
+                ]
+            },
+            
+            4: {
+                title: "Развилка",
+                setup: "Перед ними расходились три пути. Над первым висело: «Вернуться к прошлому». Над вторым: «Идти в неизвестность». Над третьим: «Создать новое здесь».",
+                variants: [
+                    {
+                        text: "«Прошлое не изменить», — сказал Альдер. «Но можно принять», — добавила Лираэль. Они выбрали первый путь, но шли по нему вместе — не как беглецы, а как принявшие.",
+                        tone: "mystery",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Прошлое не изменить."
+                        }
+                    },
+                    {
+                        text: "«Неизвестность страшит», — прошептала Лираэль. «Меньше, чем одиночество в ней», — ответил Альдер. Они шагнули на второй путь, но рука в руке.",
+                        tone: "romance",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Меньше, чем одиночество в ней."
+                        }
+                    },
+                    {
+                        text: "«Зачем возвращаться или идти вперёд, если можно быть здесь?» — спросил Альдер. «И быть — это уже выбор», — поняла Лираэль. Они остались на месте, создавая новый путь из самого факта своего присутствия.",
+                        tone: "philosophy",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "И быть — это уже выбор."
+                        }
+                    },
+                    {
+                        text: "«Третий путь — не компромисс, а вызов», — сказала Лираэль. «Создать то, чего ещё нет», — согласился Альдер. Они пошли не по готовым дорогам, а проложили свою.",
+                        tone: "adventure",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "Третий путь — не компромисс, а вызов."
+                        }
+                    }
+                ]
+            },
+            
+            5: {
+                title: "Сердце кругов",
+                setup: "Центральный зал. Врата на свободу были открыты. Но прежде чем выйти, нужно было ответить на последний вопрос: «Что ты уносишь с собой?»",
+                variants: [
+                    {
+                        text: "«Понимание, что мои ошибки — часть меня, а не клеймо», — сказал Альдер. «И что мои страхи — учителя, а не тюремщики», — добавила Лираэль. Врата вели не наружу, а вглубь — в следующее понимание.",
+                        tone: "mystery",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Понимание, что мои ошибки — часть меня, а не клеймо."
+                        }
+                    },
+                    {
+                        text: "«Возможность быть собой рядом с кем-то», — тихо сказал Альдер. «И видеть другого настоящим», — прошептала Лираэль. Они вышли, но храм остался с ними — в этом новом умении.",
+                        tone: "romance",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Возможность быть собой рядом с кем-то."
+                        }
+                    },
+                    {
+                        text: "«Вопросы, на которые не нужно отвечать срочно», — сказал Альдер. «И право задавать новые», — ответила Лираэль. Свобода оказалась не в отсутствии вопросов, а в возможности жить с ними.",
+                        tone: "philosophy",
+                        dialogue: {
+                            speaker: "Лираэль",
+                            text: "И право задавать новые."
+                        }
+                    },
+                    {
+                        text: "«Силу делать выбор», — твёрдо сказал Альдер. «И мудрость выбирать не один раз, а каждый день», — добавила Лираэль. Они вышли в мир, который ждал не их решений, а их способности решать.",
+                        tone: "adventure",
+                        dialogue: {
+                            speaker: "Альдер",
+                            text: "Силу делать выбор."
+                        }
+                    }
+                ]
+            }
+        };
+        
+        // ========== ФУНКЦИИ ==========
+        
+        function renderDay(dayNum, instant = false) {
+            const day = days[dayNum];
+            if (!day) return;
+            
+            // Проверяем, не завершена ли история
+            if (story.storyComplete && dayNum === 5) {
+                showEnding();
+                return;
+            }
+            
+            const main = document.getElementById('storyMain');
+            
+            // Если день уже выбран
+            if (story.choices[dayNum]) {
+                const choice = story.choices[dayNum];
+                
+                let html = `
+                    <div class="story-day ${instant ? '' : 'fade-in'}">
+                        <div class="day-header">
+                            <div class="day-title">${day.title}</div>
+                            <div class="day-number">День ${dayNum}</div>
+                        </div>
+                        <div class="story-content">
+                            <p>${day.setup}</p>
+                `;
+                
+                if (choice.dialogue) {
+                    html += `
+                        <div class="dialogue">
+                            <div class="speaker">${choice.dialogue.speaker}:</div>
+                            <div class="dialogue-text">${choice.dialogue.text}</div>
+                        </div>
+                    `;
+                }
+                
+                html += `
+                            <p>${choice.text}</p>
+                        </div>
+                `;
+                
+                // Если это последний день, но история ещё не завершена
+                if (dayNum === 5 && !story.storyComplete) {
+                    html += `
+                        <div style="text-align: center; margin-top: 30px;">
+                            <button onclick="completeStory()" style="background: #5d4a7a; color: #e6e0c0; border: none; padding: 12px 30px; border-radius: 5px; cursor: pointer; font-size: 1.1rem;">
+                                Завершить историю
+                            </button>
+                        </div>
+                    `;
+                } else if (dayNum < 5) {
+                    html += `
+                        <div style="text-align: center; margin-top: 30px;">
+                            <button onclick="renderDay(${dayNum + 1})" style="background: #5d4a7a; color: #e6e0c0; border: none; padding: 12px 30px; border-radius: 5px; cursor: pointer; font-size: 1.1rem;">
+                                Продолжить → День ${dayNum + 1}
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+                
+                main.innerHTML = html;
+                
+            } else {
+                // Показываем варианты выбора
+                let html = `
+                    <div class="story-day ${instant ? '' : 'fade-in'}">
+                        <div class="day-header">
+                            <div class="day-title">${day.title}</div>
+                            <div class="day-number">День ${dayNum}</div>
+                        </div>
+                        <div class="story-content">
+                            <p>${day.setup}</p>
+                        </div>
+                        <div class="choices">
+                `;
+                
+                day.variants.forEach((variant, idx) => {
+                    html += `
+                        <div class="choice" onclick="choose(${dayNum}, ${idx})">
+                            ${variant.text}
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+                
+                main.innerHTML = html;
+            }
+            
+            story.currentDay = dayNum;
+            updateHistory();
+            saveStory();
+            main.scrollTop = 0;
+        }
+        
+        function choose(dayNum, variantIdx) {
+            const day = days[dayNum];
+            const choice = day.variants[variantIdx];
+            
+            story.choices[dayNum] = choice;
+            story.tones[choice.tone] += 25;
+            
+            // Если это 5й день, помечаем как выбранный, но не завершаем сразу
+            if (dayNum === 5) {
+                story.storyComplete = false; // Ждём нажатия кнопки
+            }
+            
+            renderDay(dayNum);
+        }
+        
+        function completeStory() {
+            story.storyComplete = true;
+            saveStory();
+            showEnding();
+        }
+        
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            const openedDays = Object.keys(story.choices)
+                .map(Number)
+                .sort((a, b) => a - b);
+            
+            if (openedDays.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">История ещё не началась...</div>';
+                return;
+            }
+            
+            let html = '';
+            openedDays.forEach(dayNum => {
+                const choice = story.choices[dayNum];
+                const preview = choice.text.length > 100 
+                    ? choice.text.substring(0, 100) + '...' 
+                    : choice.text;
+                
+                const isActive = dayNum === story.currentDay && !story.storyComplete;
+                
+                html += `
+                    <div class="history-item ${isActive ? 'active' : ''}" onclick="viewDay(${dayNum})">
+                        <div class="history-preview">
+                            <strong>День ${dayNum}:</strong> ${preview}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historyList.innerHTML = html;
+        }
+        
+        function viewDay(dayNum) {
+            // Если пытаемся посмотреть 5й день, а история завершена
+            if (dayNum === 5 && story.storyComplete) {
+                showEnding();
+                return;
+            }
+            renderDay(dayNum, true);
+        }
+        
+        function showEnding() {
+            const main = document.getElementById('storyMain');
+            const total = Object.values(story.tones).reduce((a, b) => a + b, 1);
+            
+            let mainTone = "philosophy";
+            let maxValue = 0;
+            for (const [tone, value] of Object.entries(story.tones)) {
+                if (value > maxValue) {
+                    maxValue = value;
+                    mainTone = tone;
+                }
+            }
+            
+            const percentages = {
+                romance: Math.round((story.tones.romance / total) * 100),
+                mystery: Math.round((story.tones.mystery / total) * 100),
+                philosophy: Math.round((story.tones.philosophy / total) * 100),
+                adventure: Math.round((story.tones.adventure / total) * 100)
+            };
+            
+            const endings = {
+                romance: {
+                    title: "Тепло, которое нашло себя",
+                    text: "Они вышли из храма другими — не свободными от прошлого, а способными нести его вместе. Храм стал не местом заточения, а местом встречи. Теперь, куда бы они ни шли, они шли вместе — не потому что должны, а потому что каждый день заново выбирали этот путь."
+                },
+                mystery: {
+                    title: "Тени, ставшие союзниками",
+                    text: "Храм не отпустил их — он стал частью них. Тени прошлого превратились в защиту, страхи — в мудрость. Они стали проводниками для других потерянных душ, показывая, что тьма — не враг, а просто другая сторона света."
+                },
+                philosophy: {
+                    title: "Вопросы, которые стали домом",
+                    text: "Они поняли, что искали не ответы, а право задавать вопросы. Храм дал им это право. Теперь они жили не в поиске истины, а в диалоге с миром. Каждый день был новым вопросом, и это было достаточно."
+                },
+                adventure: {
+                    title: "Дорога, которая продолжается",
+                    text: "Врата открылись навстречу новым испытаниям. Но теперь это были не одиночные битвы, а общие походы. Меч и посох, сила и мудрость — вместе они были не просто союзниками, а целым, превосходящим сумму частей."
+                }
+            };
+            
+            const ending = endings[mainTone];
+            
+            main.innerHTML = `
+                <div class="ending-screen fade-in">
+                    <div class="ending-title">${ending.title}</div>
+                    <div class="ending-text">${ending.text}</div>
+                    
+                    <div class="stats">
+                        <div class="stats-title">Направление вашей истории</div>
+                        
+                        <div class="stat-row">
+                            <div class="stat-name">Близость и чувства</div>
+                            <div class="stat-value">${percentages.romance}%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentages.romance}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-row">
+                            <div class="stat-name">Тайны и тени</div>
+                            <div class="stat-value">${percentages.mystery}%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentages.mystery}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-row">
+                            <div class="stat-name">Поиск смыслов</div>
+                            <div class="stat-value">${percentages.philosophy}%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentages.philosophy}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-row">
+                            <div class="stat-name">Действие и путь</div>
+                            <div class="stat-value">${percentages.adventure}%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percentages.adventure}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="main-direction">
+                            Основное направление: <strong>${
+                                mainTone === 'romance' ? 'Близость и чувства' : 
+                                mainTone === 'mystery' ? 'Тайны и тени' : 
+                                mainTone === 'philosophy' ? 'Поиск смыслов' : 'Действие и путь'
+                            }</strong>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 40px;">
+                        <button onclick="newStory()" style="padding: 15px 40px; font-size: 1.1rem; margin-right: 15px;">
+                            Начать новую историю
+                        </button>
+                        <button onclick="viewDay(1)" style="padding: 15px 40px; font-size: 1.1rem; background: #3a2e5a;">
+                            Перечитать с начала
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            updateHistory();
+        }
+        
+        function saveStory() {
+            localStorage.setItem('circlesStory', JSON.stringify(story));
+        }
+        
+        function newStory() {
+            story = {
+                currentDay: 1,
+                choices: {},
+                tones: { romance: 0, mystery: 0, philosophy: 0, adventure: 0 },
+                storyComplete: false
+            };
+            localStorage.removeItem('circlesStory');
+            renderDay(1, true);
+        }
+        
+        function demoStory() {
+            newStory();
+            let delay = 0;
+            for (let day = 1; day <= 5; day++) {
+                setTimeout(() => {
+                    const variants = days[day].variants;
+                    const randomIdx = Math.floor(Math.random() * variants.length);
+                    choose(day, randomIdx);
+                    if (day === 5) {
+                        setTimeout(() => {
+                            if (!story.storyComplete) {
+                                completeStory();
+                            }
+                        }, 1000);
+                    }
+                }, delay);
+                delay += 800;
+            }
+        }
+        
+        // ========== ЗАПУСК ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            const openedDays = Object.keys(story.choices);
+            
+            if (openedDays.length === 0) {
+                renderDay(1, true);
+            } else if (story.storyComplete) {
+                showEnding();
+            } else {
+                renderDay(story.currentDay, true);
+            }
+        });
+    </script>
+</body>
+</html>
